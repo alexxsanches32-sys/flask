@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block header %}
+  <h1>{% block title %}Painel de Cálculos Financeiros{% endblock %}</h1>
+  <p class="text-muted">Ferramentas de simulação rápida em memória (sem gravação no banco de dados).</p>
+{% endblock %}
+
+{% block content %}
+  <div class="row g-4">
+    <!-- Coluna 1: IRPF -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-primary text-white fw-bold">Cálculo de IRPF</div>
+        <div class="card-body">
+          <form method="post">
+            <input type="hidden" name="tipo_calculo" value="irpf">
+            <div class="mb-3">
+              <label for="salario_bruto" class="form-label">Salário Bruto (R$)</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="salario_bruto" name="salario_bruto" placeholder="Ex: 3500.00" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Calcular Desconto IRPF</button>
+          </form>
+
+          {% if resultado_irpf %}
+            <div class="alert alert-info mt-3 mb-0">
+              <p class="mb-1"><strong>Salário Bruto:</strong> R$ {{ "%.2f"|format(resultado_irpf.salario) }}</p>
+              <p class="mb-1"><strong>Desconto Estimado IRPF:</strong> R$ {{ "%.2f"|format(resultado_irpf.desconto) }}</p>
+              <p class="mb-0"><strong>Salário Líquido Estimado:</strong> R$ {{ "%.2f"|format(resultado_irpf.liquido) }}</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Coluna 2: Rescisão (13º Proporcional) -->
+    <div class="col-md-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-dark text-white fw-bold">Rescisão Trabalhista: 13º Proporcional</div>
+        <div class="card-body">
+          <form method="post">
+            <input type="hidden" name="tipo_calculo" value="rescisao">
+            <div class="mb-3">
+              <label for="salario_base" class="form-label">Salário Base (R$)</label>
+              <input type="number" step="0.01" min="0" class="form-control" id="salario_base" name="salario_base" placeholder="Ex: 2800.00" required>
+            </div>
+            <div class="mb-3">
+              <label for="meses_trabalhados" class="form-label">Meses Trabalhados no Ano (1 a 12)</label>
+              <input type="number" min="1" max="12" class="form-control" id="meses_trabalhados" name="meses_trabalhados" placeholder="Ex: 8" required>
+            </div>
+            <button type="submit" class="btn btn-dark w-100">Calcular 13º Proporcional</button>
+          </form>
+
+          {% if resultado_rescisao %}
+            <div class="alert alert-success mt-3 mb-0">
+              <p class="mb-1"><strong>Salário Base:</strong> R$ {{ "%.2f"|format(resultado_rescisao.salario) }}</p>
+              <p class="mb-0"><strong>13º Proporcional ({{ resultado_rescisao.meses }}/12):</strong> R$ {{ "%.2f"|format(resultado_rescisao.valor_13) }}</p>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
